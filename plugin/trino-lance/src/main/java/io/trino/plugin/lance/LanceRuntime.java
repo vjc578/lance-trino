@@ -471,9 +471,8 @@ public class LanceRuntime
         log.info("Getting column handle list for tablePath=%s, version=%s, user=%s", tablePath, version, userIdentity);
 
         LanceSchema lanceSchema = getLanceSchema(userIdentity, tablePath, version, storageOptions);
-        //Schema arrowSchema = getSchema(userIdentity, tablePath, version, storageOptions);
-        // We can get blob columns from the LanceSchema.
-        // Set<String> blobColumns = getBlobColumnsFromSchema(arrowSchema);
+        Schema arrowSchema = getSchema(userIdentity, tablePath, version, storageOptions);
+        Set<String> blobColumns = getBlobColumnsFromSchema(arrowSchema);
 
         List<LanceColumnHandle> result = new ArrayList<>();
 
