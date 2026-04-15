@@ -420,14 +420,15 @@ public class LanceRuntime
     public Map<String, ColumnHandle> getColumnHandles(String userIdentity, String tablePath, Long version,
             Map<String, String> storageOptions)
     {
+        log.info("Getting column handles for tablePath=%s, version=%s, user=%s", tablePath, version, userIdentity);
         LanceSchema lanceSchema = getLanceSchema(userIdentity, tablePath, version, storageOptions);
-        Schema arrowSchema = getSchema(userIdentity, tablePath, version, storageOptions);
-        Set<String> blobColumns = getBlobColumnsFromSchema(arrowSchema);
+        // Schema arrowSchema = getSchema(userIdentity, tablePath, version, storageOptions);
+        // Set<String> blobColumns = getBlobColumnsFromSchema(arrowSchema);
 
         Map<String, ColumnHandle> result = new LinkedHashMap<>();
 
         for (LanceField f : lanceSchema.fields()) {
-            boolean isBlob = blobColumns.contains(f.getName());
+            boolean isBlob = false;
             result.put(f.getName(), new LanceColumnHandle(
                     f.getName(),
                     LanceColumnHandle.toTrinoType(f),
@@ -459,20 +460,26 @@ public class LanceRuntime
             }
         }
 
+        log.info("Column handles for tablePath=%s, version=%s: %s", tablePath, version, result.keySet());
+
         return result;
     }
 
     public List<LanceColumnHandle> getColumnHandleList(String userIdentity, String tablePath, Long version,
             Map<String, String> storageOptions)
     {
+        log.info("Getting column handle list for tablePath=%s, version=%s, user=%s", tablePath, version, userIdentity);
+
         LanceSchema lanceSchema = getLanceSchema(userIdentity, tablePath, version, storageOptions);
-        Schema arrowSchema = getSchema(userIdentity, tablePath, version, storageOptions);
-        Set<String> blobColumns = getBlobColumnsFromSchema(arrowSchema);
+        //Schema arrowSchema = getSchema(userIdentity, tablePath, version, storageOptions);
+        // We can get blob columns from the LanceSchema. 
+        // Set<String> blobColumns = getBlobColumnsFromSchema(arrowSchema);
 
         List<LanceColumnHandle> result = new ArrayList<>();
 
         for (LanceField f : lanceSchema.fields()) {
-            boolean isBlob = blobColumns.contains(f.getName());
+            // boolean isBlob = blobColumns.contains(f.getName());
+            boolean isBlob = false;
             result.add(new LanceColumnHandle(
                     f.getName(),
                     LanceColumnHandle.toTrinoType(f),

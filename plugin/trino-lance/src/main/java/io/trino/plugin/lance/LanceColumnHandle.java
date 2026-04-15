@@ -32,6 +32,8 @@ import org.apache.arrow.vector.types.pojo.Field;
 import org.apache.arrow.vector.types.pojo.FieldType;
 import org.lance.schema.LanceField;
 
+import java.util.List;
+
 import static io.trino.spi.type.BigintType.BIGINT;
 import static io.trino.spi.type.BooleanType.BOOLEAN;
 import static io.trino.spi.type.DateType.DATE;
@@ -124,6 +126,13 @@ public record LanceColumnHandle(
             return new ArrayType(elementType);
         }
 
+        if (type instanceof ArrowType.Struct) {
+            List<RowType.Field> rowFields = field.getChildren().stream()
+                    .map(child -> RowType.field(child.getName(), toTrinoType(child)))
+                    .collect(java.util.stream.Collectors.toList());
+            return RowType.from(rowFields);
+        }
+
         // For simple types, delegate to the ArrowType-based method
         return toTrinoType(type);
     }
@@ -212,8 +221,17 @@ public record LanceColumnHandle(
             }
         }
         // For structs that are blob fields, return VARBINARY
-        if (type instanceof ArrowType.Struct && BlobUtils.isBlobArrowField(field)) {
-            return VARBINARY;
+        if (type instanceof ArrowType.Struct) {
+            if (BlobUtils.isBlobArrowField(field)) {
+                return VARBINARY;
+            }
+            else {
+                // For non-blob structs, map to ROW type
+                List<RowType.Field> rowFields = field.getChildren().stream()
+                        .map(child -> RowType.field(child.getName(), toTrinoType(child)))
+                        .collect(java.util.stream.Collectors.toList());
+                return RowType.from(rowFields);
+            }
         }
         return toTrinoType(type);
     }

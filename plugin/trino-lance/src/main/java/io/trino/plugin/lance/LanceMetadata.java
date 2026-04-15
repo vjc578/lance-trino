@@ -380,7 +380,7 @@ public class LanceMetadata
             return new ConnectorTableMetadata(schemaTableName, columnsMetadata);
         }
         catch (Exception e) {
-            log.debug(e, "Failed to get table metadata for %s", lanceTableHandle.getTableName());
+            log.info("Failed to get table metadata for %s: %s", lanceTableHandle.getTableName(), e.toString());
             return null;
         }
     }
